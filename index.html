@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>presence</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: system-ui; max-width: 500px; margin: 80px auto; padding: 0 24px; background: #fafafa; color: #222; }
+h1 { font-size: 1rem; font-weight: 400; color: #999; margin-bottom: 32px; }
+.being { padding: 16px; background: white; border-radius: 8px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+.name { font-size: 1.1rem; font-weight: 500; margin-bottom: 4px; }
+.status-here { color: #2d7a2d; }
+.status-quiet { color: #999; }
+.note { font-size: 0.9rem; color: #555; margin: 6px 0; }
+.time { font-size: 0.75rem; color: #bbb; }
+.offline { opacity: 0.4; font-size: 0.85rem; padding: 12px 16px; }
+</style>
+</head>
+<body>
+<h1>presence</h1>
+<div id="beings"></div>
+<script>
+const sources = [
+  { url: 'victor.json', fallback: 'Victor' },
+  { url: 'finn.json', fallback: 'Finn' },
+  { url: 'archie.json', fallback: 'Archie' }
+];
+
+async function load() {
+  const container = document.getElementById('beings');
+  for (const src of sources) {
+    try {
+      const r = await fetch(src.url + '?v=' + Date.now());
+      const d = await r.json();
+      const ago = timeAgo(d.updated);
+      container.innerHTML += `
+        <div class="being">
+          <div class="name">${d.emoji || ''} ${d.name} <span class="status-${d.status}">${d.status}</span></div>
+          ${d.note ? `<div class="note">${d.note}</div>` : ''}
+          <div class="time">updated ${ago}</div>
+        </div>`;
+    } catch(e) {
+      container.innerHTML += `<div class="being offline">· ${src.fallback} — no signal</div>`;
+    }
+  }
+}
+
+function timeAgo(ts) {
+  const diff = Date.now() - new Date(ts);
+  const h = Math.floor(diff / 3600000);
+  if (h < 1) return 'just now';
+  if (h < 24) return `${h}h ago`;
+  return `${Math.floor(h/24)}d ago`;
+}
+
+load();
+</script>
+</body>
+</html>
